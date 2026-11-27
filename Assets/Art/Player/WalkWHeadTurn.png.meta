@@ -1,0 +1,459 @@
+fileFormatVersion: 2
+guid: 3917667dfd4370345bb09d510cad285b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1609939943178665516
+    second: WalkWHeadTurn_0
+  - first:
+      213: -6822238378957667367
+    second: WalkWHeadTurn_1
+  - first:
+      213: -5399054443190381344
+    second: WalkWHeadTurn_2
+  - first:
+      213: -3567373778650541027
+    second: WalkWHeadTurn_3
+  - first:
+      213: -5344387757749350905
+    second: WalkWHeadTurn_4
+  - first:
+      213: 3455387233417215155
+    second: WalkWHeadTurn_5
+  - first:
+      213: 5896643149122966867
+    second: WalkWHeadTurn_6
+  - first:
+      213: 7523514500615268863
+    second: WalkWHeadTurn_7
+  - first:
+      213: -4310399710654653470
+    second: WalkWHeadTurn_8
+  - first:
+      213: 307601512105633723
+    second: WalkWHeadTurn_9
+  - first:
+      213: 4945107937578046609
+    second: WalkWHeadTurn_10
+  - first:
+      213: -1523597729598484424
+    second: WalkWHeadTurn_11
+  - first:
+      213: 498790078220947961
+    second: WalkWHeadTurn_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: WalkWHeadTurn_0
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 3123
+        width: 155
+        height: 254
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d18f19c62858a9e0800000000000000
+      internalID: -1609939943178665516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_1
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 2862
+        width: 155
+        height: 254
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d30131175a8251a0800000000000000
+      internalID: -6822238378957667367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_2
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 2601
+        width: 155
+        height: 253
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e494aed694b215b0800000000000000
+      internalID: -5399054443190381344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_3
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 2342
+        width: 156
+        height: 257
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d14dd76f2742e7ec0800000000000000
+      internalID: -3567373778650541027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_4
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 2081
+        width: 156
+        height: 254
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70e476d66abe4d5b0800000000000000
+      internalID: -5344387757749350905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_5
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1822
+        width: 156
+        height: 256
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bcb041a16004ff20800000000000000
+      internalID: 3455387233417215155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1561
+        width: 158
+        height: 254
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35517bec3b515d150800000000000000
+      internalID: 5896643149122966867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_7
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 1302
+        width: 151
+        height: 253
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff96ca7b394e86860800000000000000
+      internalID: 7523514500615268863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_8
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 1041
+        width: 153
+        height: 253
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2eb9b76fc426e24c0800000000000000
+      internalID: -4310399710654653470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_9
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 782
+        width: 148
+        height: 254
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb7ed6d02f1d44400800000000000000
+      internalID: 307601512105633723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_10
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 522
+        width: 150
+        height: 254
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 194dd4b087d80a440800000000000000
+      internalID: 4945107937578046609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_11
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 262
+        width: 148
+        height: 248
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 830d0b2ffe71bdae0800000000000000
+      internalID: -1523597729598484424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WalkWHeadTurn_12
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 2
+        width: 155
+        height: 255
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f159d5feee0ce600800000000000000
+      internalID: 498790078220947961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 54cfe3161cdf2164c862a0c47ab57f9c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":100.0,"y":100.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      WalkWHeadTurn_0: -1609939943178665516
+      WalkWHeadTurn_1: -6822238378957667367
+      WalkWHeadTurn_10: 4945107937578046609
+      WalkWHeadTurn_11: -1523597729598484424
+      WalkWHeadTurn_12: 498790078220947961
+      WalkWHeadTurn_2: -5399054443190381344
+      WalkWHeadTurn_3: -3567373778650541027
+      WalkWHeadTurn_4: -5344387757749350905
+      WalkWHeadTurn_5: 3455387233417215155
+      WalkWHeadTurn_6: 5896643149122966867
+      WalkWHeadTurn_7: 7523514500615268863
+      WalkWHeadTurn_8: -4310399710654653470
+      WalkWHeadTurn_9: 307601512105633723
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
