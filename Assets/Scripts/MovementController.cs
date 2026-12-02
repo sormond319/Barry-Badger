@@ -22,7 +22,11 @@ public class MovementController : MonoBehaviour
         walkSouth = 2,
         walkWest = 3,
         walkNorth = 4,
-        idleSouth = 5
+        idleSouth = 5,    
+        aimEast = 6,
+        aimSouth = 7,
+        aimWest = 8,
+        aimNorth = 9,
     }
 
 
@@ -75,21 +79,37 @@ public class MovementController : MonoBehaviour
         MoveCharacter();
     }
 
+    private CharStates lastWalk = CharStates.aimSouth; // Default to walkSouth
 
     private void UpdateState()
     {
+        CharStates newState;
+
         // determine if GetAxisRaw returns -1, 0 or 1, and which axis
         // and change the state of the specified animation parameter accordingly
-        if (movement.x > 0)
-            animator.SetInteger(animationState, (int)CharStates.walkEast);
-        else if (movement.x < 0)
-            animator.SetInteger(animationState, (int)CharStates.walkWest);
-        else if (movement.y > 0)
-            animator.SetInteger(animationState, (int)CharStates.walkNorth);
-        else if (movement.y < 0)
-            animator.SetInteger(animationState, (int)CharStates.walkSouth);
-        else
-            animator.SetInteger(animationState, (int)CharStates.idleSouth);
+        if (movement.x > 0) newState = CharStates.walkEast;
+        else if (movement.x < 0) newState = CharStates.walkWest;
+        else if (movement.y > 0) newState = CharStates.walkNorth;
+        else if (movement.y < 0) newState = CharStates.walkSouth;
+        else newState = IdleFor(lastWalk);   // not moving: face the last direction
+
+        // only remember actual walking states, never idles
+        if (newState != IdleFor(lastWalk))
+            lastWalk = newState;
+
+        animator.SetInteger(animationState, (int)newState);
+    }
+
+    // maps each walk direction to its matching idle
+    private CharStates IdleFor(CharStates walk)
+    {
+        return walk switch
+        {
+            CharStates.walkNorth => CharStates.aimNorth,
+            CharStates.walkEast => CharStates.aimEast,
+            CharStates.walkWest => CharStates.aimWest,
+            _ => CharStates.aimSouth   // walkSouth or anything else
+        };
     }
 
     private void MoveCharacter()
