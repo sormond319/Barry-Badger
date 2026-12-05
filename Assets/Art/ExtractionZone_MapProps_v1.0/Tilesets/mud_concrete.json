@@ -1,0 +1,201 @@
+{
+ "tileSize": 32,
+ "terrains": [
+  "mud",
+  "concrete"
+ ],
+ "tiles": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "concrete",
+    "NE": "concrete",
+    "SW": "mud",
+    "SE": "concrete"
+   }
+  },
+  {
+   "x": 32,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "concrete",
+    "NE": "mud",
+    "SW": "concrete",
+    "SE": "mud"
+   }
+  },
+  {
+   "x": 64,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "mud",
+    "NE": "concrete",
+    "SW": "mud",
+    "SE": "mud"
+   }
+  },
+  {
+   "x": 96,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "concrete",
+    "NE": "concrete",
+    "SW": "mud",
+    "SE": "mud"
+   }
+  },
+  {
+   "x": 0,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "mud",
+    "NE": "concrete",
+    "SW": "concrete",
+    "SE": "mud"
+   }
+  },
+  {
+   "x": 32,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "concrete",
+    "NE": "mud",
+    "SW": "mud",
+    "SE": "mud"
+   }
+  },
+  {
+   "x": 64,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "mud",
+    "NE": "mud",
+    "SW": "mud",
+    "SE": "mud"
+   }
+  },
+  {
+   "x": 96,
+   "y": 32,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "mud",
+    "NE": "mud",
+    "SW": "mud",
+    "SE": "concrete"
+   }
+  },
+  {
+   "x": 0,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "concrete",
+    "NE": "mud",
+    "SW": "concrete",
+    "SE": "concrete"
+   }
+  },
+  {
+   "x": 32,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "mud",
+    "NE": "mud",
+    "SW": "concrete",
+    "SE": "concrete"
+   }
+  },
+  {
+   "x": 64,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "mud",
+    "NE": "mud",
+    "SW": "concrete",
+    "SE": "mud"
+   }
+  },
+  {
+   "x": 96,
+   "y": 64,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "mud",
+    "NE": "concrete",
+    "SW": "mud",
+    "SE": "concrete"
+   }
+  },
+  {
+   "x": 0,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "concrete",
+    "NE": "concrete",
+    "SW": "concrete",
+    "SE": "concrete"
+   }
+  },
+  {
+   "x": 32,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "concrete",
+    "NE": "concrete",
+    "SW": "concrete",
+    "SE": "mud"
+   }
+  },
+  {
+   "x": 64,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "concrete",
+    "NE": "mud",
+    "SW": "mud",
+    "SE": "concrete"
+   }
+  },
+  {
+   "x": 96,
+   "y": 96,
+   "w": 32,
+   "h": 32,
+   "corners": {
+    "NW": "mud",
+    "NE": "concrete",
+    "SW": "concrete",
+    "SE": "concrete"
+   }
+  }
+ ]
+}
