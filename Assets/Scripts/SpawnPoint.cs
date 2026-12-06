@@ -17,7 +17,7 @@ public class SpawnPoint : MonoBehaviour
             // Call the "SpawnObject" method repeatedly
             // Wait 0.0 time before calling the first time
             // repeatInterval is how often to call the method
-            InvokeRepeating("SpawnObject", 0.0f, repeatInterval);
+            InvokeRepeating(nameof(SpawnObject), 0.0f, repeatInterval);
         }
     }
 
@@ -28,7 +28,17 @@ public class SpawnPoint : MonoBehaviour
         {
             // Instantiate the prefab at the location of the current SpawnPoint object
             // Quaternion is a data structure used to represent rotations; identity = no rotation
-            return Instantiate(prefabToSpawn, transform.position, Quaternion.identity);
+            GameObject spawned = Instantiate(prefabToSpawn, transform.position, Quaternion.identity);
+
+            // If this spawn point has guard settings (patrol route, squad...), hand them to the
+            // new guard. Instantiate runs the guard's Awake but not its Start yet, so the guard
+            // has its settings before its first Start/Update.
+            if (TryGetComponent(out GuardPost post) && spawned.TryGetComponent(out GuardAI guard))
+            {
+                guard.SetPost(post);
+            }
+
+            return spawned;
         }
 
         return null;

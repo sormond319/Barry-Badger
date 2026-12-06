@@ -9,6 +9,11 @@ public class GameManager : MonoBehaviour
     // Needed so the player can be re-spawned when they die
     public SpawnPoint playerSpawnPoint;
 
+    // Parent object whose child SpawnPoints spawn one enemy each when the level starts.
+    // Using a parent (instead of a list of references) means you can add a new enemy spawn
+    // just by dropping another SpawnPoint under it in the Hierarchy - no Inspector wiring needed.
+    public Transform enemySpawnsParent;
+
     // Reference to the Cinemachine camera in the scene, which will follow the player
     public CinemachineCamera virtualCamera;
 
@@ -49,7 +54,34 @@ public class GameManager : MonoBehaviour
 
     public void SetupScene()
     {
+        // Player first, so enemies can find GameManager.CurrentPlayer in their own Start()
         SpawnPlayer();
+        SpawnEnemies();
+    }
+
+    // Spawn one enemy at every SpawnPoint under enemySpawnsParent
+    public void SpawnEnemies()
+    {
+        if (enemySpawnsParent == null)
+        {
+            Debug.LogWarning("GameManager: no Enemy Spawns Parent assigned, no enemies spawned.");
+            return;
+        }
+
+        // GetComponentsInChildren also searches nested children; the 'false' skips disabled
+        // objects, so you can switch a spawn off by unticking it in the Hierarchy
+        SpawnPoint[] spawnPoints = enemySpawnsParent.GetComponentsInChildren<SpawnPoint>(false);
+        foreach (SpawnPoint spawnPoint in spawnPoints)
+        {
+            // A SpawnPoint with a repeat interval already spawns on its own (InvokeRepeating
+            // fires immediately), so spawning it here too would create a duplicate
+            if (spawnPoint.repeatInterval > 0)
+            {
+                continue;
+            }
+
+            spawnPoint.SpawnObject();
+        }
     }
 
     // Create a new player object if one does not already exist
