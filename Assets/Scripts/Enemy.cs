@@ -21,9 +21,13 @@ public class Enemy : Character
         // Begin with full health
         hitPoints = startingHitPoints;
 
-        // Lock the enemy in place so the player can't push it around by walking into it
-        rb2D.linearVelocity = Vector2.zero;
-        rb2D.constraints = RigidbodyConstraints2D.FreezeAll;
+        // Enemies without an EnemyMover (no AI) are locked in place so the player can't push them.
+        // Enemies WITH a mover need to move; EnemyMover makes them heavy instead (see its comments).
+        if (GetComponent<EnemyMover>() == null)
+        {
+            rb2D.linearVelocity = Vector2.zero;
+            rb2D.constraints = RigidbodyConstraints2D.FreezeAll;
+        }
     }
 
 

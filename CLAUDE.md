@@ -31,41 +31,46 @@ Class project. **Due Monday Dec 7, 2026 (night).** Prefer simple, working, and d
 
 ## AI design
 
-### Shared pieces
-- **VisionCone** component (reusable by guards AND future security cameras): range, angle, facing
-  direction. Player is "seen" if within range, within half-angle of facing, and a
-  `Physics2D.Raycast` toward the player is not blocked by the `Walls` layer (line of sight).
-  A security camera = VisionCone on a stationary object that sweeps its facing back and forth.
-- **ScentTrail** on the Player: drops a breadcrumb (position + timestamp) every ~0.4s while moving,
-  keeps the last ~N seconds, oldest dropped. Because the player actually walked these points, they
-  form a wall-free path — used by dogs (smell) and by guards (chasing around corners) so we do not
-  need a pathfinding package.
-- **Alert**: `GameManager` (or a small `AlertSystem`) exposes `RaiseAlert(Vector2 position)`;
-  nearby guards switch to Investigate toward that position. Dog barks call this.
-- **Caught**: any enemy within catch radius of the player while in Chase → reload the scene
+### Shared pieces (implemented in `Assets/Scripts/AI`)
+- **VisionCone** (guards now, security cameras later): range, angle, `Facing`. Player is "seen" if
+  within range, within half-angle of facing, and line of sight is clear. Also draws a visible cone
+  mesh clipped at walls; `ConeColor` shows the state. A camera = VisionCone whose Facing sweeps.
+- **Obstacles** (static helper): everything is on the Default layer (there is no Walls layer), so a
+  collider blocks sight/movement if it is solid (not a trigger) and not part of a `Character`.
+- **Squad** + **ISquadMember**: a `Squad` component on a scene object; members join at runtime.
+  `Squad.RaiseAlert(pos, raisedBy)` puts every other member on Alert. Dogs/cameras will implement
+  `ISquadMember` too. (Replaces the old GameManager `RaiseAlert` idea.)
+- **GuardPost**: per-placement settings (patrol points, ping-pong, idle facing, reaction
+  Investigate/Alert, escalateToAlert, squad). Lives on the SpawnPoint because the shared Guard prefab
+  can't reference scene objects; `SpawnPoint.SpawnObject` hands it over via `GuardAI.SetPost`.
+- **ScentTrail** on the Player (not built yet): breadcrumbs for dogs to smell.
+- **Caught** (not built yet): enemy within catch radius while on Alert → reload the scene
   (`SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)`).
 
-### Guard state machine
-`Patrol → Suspicious → Chase → Search → Patrol`
-- Patrol: walk a list of waypoint Transforms (loop or ping-pong), pause briefly at each.
-- Suspicious: player glimpsed briefly or alert received → stop, turn toward it; a short "notice"
-  timer (~0.5–1s) fills while the player stays visible, so brief exposure is forgiving.
-- Chase: player in sight → move toward player; if sight lost, follow the scent breadcrumbs from the
-  last-seen point.
-- Search: reached last known position, nothing found → look around a few seconds → return to Patrol.
+### Guard state machine (`GuardAI`)
+`Patrol → (notice meter fills) → Investigate or Alert → Investigate → Return → Patrol`
+- Patrol: 2+ patrol points = walk them; 0–1 = stationary at post facing `idleFacing`. Seeing the
+  player stops the guard and fills a notice meter (`noticeTime`), so brief glimpses are forgiven.
+- Investigate: walk to the last-seen position, look around, then Return. Keeping the player in view
+  for `escalateTime` → Alert (if `escalateToAlert`).
+- Alert: chase, stop at `engageDistance` (shooting goes here later), alert the squad. Lose sight →
+  run to the last-seen spot → Investigate.
+- Return: the guard records its own breadcrumbs after leaving patrol and walks them back (taking
+  shortcuts where the path is clear), so no pathfinding package is needed.
 
 ### Dog state machine
 `Wander/Patrol → Tracking → Bark → Wander`
 - Dogs do NOT need line of sight: they smell any breadcrumb within a sniff radius (through walls,
   short range), and the player directly within a small radius.
 - Tracking: follow breadcrumbs from older to newer toward the player.
-- Within bark range of the player: bark, `RaiseAlert` at the player position, keep following.
+- Within bark range of the player: bark, alert its Squad at the player position, keep following.
 - Lose the trail (breadcrumbs expired) → return to wander.
 
 ### Movement
-- Enemies use a **Kinematic** Rigidbody2D moved with `MovePosition` in `FixedUpdate`
-  (remove the `FreezeAll` constraint from `Enemy` once enemies move). Kinematic bodies are not
-  pushed by the player.
+- `EnemyMover`: **Dynamic** Rigidbody2D, velocity set every `FixedUpdate`, mass 1000. (Kinematic was
+  the original plan, but kinematic bodies walk through walls; dynamic ones slide along them, and the
+  high mass + velocity override stops the player pushing them.) `Enemy` only applies `FreezeAll` to
+  enemies without an EnemyMover. `IsStuck` lets the AI give up on blocked targets.
 - Facing direction drives both the animator and the VisionCone.
 
 ## Level layout plan

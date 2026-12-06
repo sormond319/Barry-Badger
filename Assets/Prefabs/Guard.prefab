@@ -15,6 +15,10 @@ GameObject:
   - component: {fileID: 2475360405740791188}
   - component: {fileID: 7716926446680770431}
   - component: {fileID: 2413405260272257039}
+  - component: {fileID: 5554618804232994491}
+  - component: {fileID: -5788507129184103237}
+  - component: {fileID: 709493953440027220}
+  - component: {fileID: 2546850456140349904}
   m_Layer: 0
   m_Name: Guard
   m_TagString: Untagged
@@ -253,3 +257,80 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.8, y: 2.7}
   m_EdgeRadius: 0
+--- !u!114 &5554618804232994491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549683036339104576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99d14a57091102b49b6f7270b5dbc7d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMover
+  arriveDistance: 0.15
+  turnSpeed: 270
+  stuckTime: 1
+  mass: 1000
+--- !u!114 &-5788507129184103237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549683036339104576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fadf1884aa6253a438ce22b8988debbe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VisionCone
+  range: 6
+  angle: 70
+  eyeOffset: {x: 0, y: 0}
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  showCone: 1
+  rayCount: 30
+  coneMaterial: {fileID: 0}
+  sortingOrderOffset: -1
+--- !u!114 &709493953440027220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549683036339104576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab828906b3020844b9ad64949f4d0e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardAI
+  patrolSpeed: 1.5
+  investigateSpeed: 2.2
+  chaseSpeed: 3.2
+  noticeTime: 0.6
+  escalateTime: 1.2
+  squadUpdateInterval: 0.5
+  engageDistance: 2.5
+  lookAroundTime: 4
+  lookAroundAngle: 70
+  trailSpacing: 0.5
+  calmColor: {r: 1, g: 1, b: 0.4, a: 0.25}
+  investigateColor: {r: 1, g: 0.55, b: 0, a: 0.35}
+  alertColor: {r: 1, g: 0.1, b: 0.1, a: 0.4}
+  post: {fileID: 0}
+--- !u!114 &2546850456140349904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549683036339104576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd1c966ff7fca534a815fdb923b681bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimator
+  minWalkSpeed: 0.1
