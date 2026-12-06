@@ -106,3 +106,8 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# Local-only files
+CLAUDE.md
+/[Aa]ssets/[Ss]cripts/Wander(2).cs
+/[Aa]ssets/[Ss]cripts/Wander(2).cs.meta
