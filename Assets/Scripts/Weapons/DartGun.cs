@@ -22,10 +22,35 @@ public class DartGun : MonoBehaviour
     private Animator animator;
     private InputSystem_Actions controls;
 
+    // The HUD's ammo counter doubles as the dart count (dart pickups add to it in Player)
+    private WeaponAmmoUI ammoUI;
+
     private void Awake()
     {
         animator = GetComponent<Animator>();
         controls = new InputSystem_Actions();
+    }
+
+    private void Start()
+    {
+        // Include inactive objects: the HUD starts switched off and is turned on in another Start
+        ammoUI = FindAnyObjectByType<WeaponAmmoUI>(FindObjectsInactive.Include);
+    }
+
+    // Uses up one dart. Returns false (can't fire) when out of ammo.
+    // With no ammo counter in the scene, firing is unlimited so the gun still works for testing.
+    private bool TryUseAmmo()
+    {
+        if (ammoUI == null)
+        {
+            return true;
+        }
+        if (ammoUI.currentAmmo <= 0)
+        {
+            return false;
+        }
+        ammoUI.AddAmmo(-1);
+        return true;
     }
 
     private void OnEnable()
@@ -53,7 +78,7 @@ public class DartGun : MonoBehaviour
         Vector2 direction = GetFacingDirection(movementState);
 
         // Fire when the attack button is pressed
-        if (controls.Player.Attack.WasPressedThisFrame())
+        if (controls.Player.Attack.WasPressedThisFrame() && TryUseAmmo())
         {
             FireDart(direction);
             aimTimer = aimDuration;

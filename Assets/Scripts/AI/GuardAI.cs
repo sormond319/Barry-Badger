@@ -627,9 +627,47 @@ public class GuardAI : MonoBehaviour, ISquadMember
         }
     }
 
+    // Called by Enemy when this guard is hit (and survives). It didn't necessarily see the
+    // shooter, but darts come from the player, so it goes on Alert toward them and tells its squad.
+    public void OnDamaged()
+    {
+        Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
+        if (!enabled || player == null || player.IsDead)
+        {
+            return;
+        }
+
+        lastKnownPlayerPosition = player.transform.position;
+        // Treat it like a fresh sighting, so chase memory tracks the player for a moment
+        // even if they're out of view (e.g. shooting from behind)
+        timeSinceSeen = 0f;
+        mover.SetFacing(lastKnownPlayerPosition - (Vector2)transform.position);
+        EnterAlert(true);
+    }
+
+    // A dead guard's AI is switched off (enabled = false). Hide the ?/! icons, which
+    // would otherwise stay frozen showing whatever state it died in.
+    private void OnDisable()
+    {
+        if (investigateIcon != null)
+        {
+            investigateIcon.enabled = false;
+        }
+        if (alertIcon != null)
+        {
+            alertIcon.enabled = false;
+        }
+    }
+
     // ISquadMember: another member of our squad saw the player
     public void OnSquadAlert(Vector2 playerPosition)
     {
+        // A dead guard (AI switched off) stays in the squad list but ignores alerts
+        if (!enabled)
+        {
+            return;
+        }
+
         // Ignore late alerts about a player who has already died
         Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
         if (player != null && player.IsDead)
