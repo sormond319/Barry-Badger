@@ -38,7 +38,7 @@ public class SecurityCamera : MonoBehaviour, ISquadMember
     [Tooltip("After losing the player, seconds before a sweeping camera starts sweeping again.")]
     [SerializeField] private float resumeDelay = 2f;
 
-    [Tooltip("Guards in this squad are alerted. If empty, every guard within alertRadius is alerted instead.")]
+    [Tooltip("Guards and dogs in this squad are alerted. If empty, every enemy within alertRadius is alerted instead.")]
     [SerializeField] private Squad squad;
     [SerializeField] private float alertRadius = 15f;
 
@@ -82,7 +82,7 @@ public class SecurityCamera : MonoBehaviour, ISquadMember
             return;
         }
 
-        Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
+        Player player = GameManager.GetPlayer();
         // A dead (or escaping) player doesn't set off the alarm
         canSeePlayer = player != null && !player.IsFrozen && vision.CanSee(player.transform.position);
 
@@ -182,12 +182,14 @@ public class SecurityCamera : MonoBehaviour, ISquadMember
             return;
         }
 
-        // No squad: alert every guard close enough to hear the alarm
-        foreach (GuardAI guard in FindObjectsByType<GuardAI>())
+        // No squad: alert every enemy (guards and dogs) close enough to hear the alarm.
+        // Dead enemies ignore it themselves (their brain is switched off).
+        foreach (Enemy enemy in FindObjectsByType<Enemy>())
         {
-            if (Vector2.Distance(guard.transform.position, transform.position) <= alertRadius)
+            if (Vector2.Distance(enemy.transform.position, transform.position) <= alertRadius &&
+                enemy.TryGetComponent(out IEnemyBrain brain))
             {
-                guard.OnSquadAlert(playerPosition);
+                brain.OnSquadAlert(playerPosition);
             }
         }
     }

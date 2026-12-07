@@ -12,7 +12,7 @@ using UnityEngine;
 // "Patrol" also covers stationary guards: they just stand at their post facing one way.
 [RequireComponent(typeof(EnemyMover))]
 [RequireComponent(typeof(VisionCone))]
-public class GuardAI : MonoBehaviour, ISquadMember
+public class GuardAI : MonoBehaviour, IEnemyBrain
 {
     public enum State
     {
@@ -202,7 +202,7 @@ public class GuardAI : MonoBehaviour, ISquadMember
 
     private void LookForPlayer()
     {
-        Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
+        Player player = GameManager.GetPlayer();
         if (player == null)
         {
             canSeePlayer = false;
@@ -631,7 +631,7 @@ public class GuardAI : MonoBehaviour, ISquadMember
     // shooter, but darts come from the player, so it goes on Alert toward them and tells its squad.
     public void OnDamaged()
     {
-        Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
+        Player player = GameManager.GetPlayer();
         if (!enabled || player == null || player.IsDead)
         {
             return;
@@ -669,7 +669,7 @@ public class GuardAI : MonoBehaviour, ISquadMember
         }
 
         // Ignore late alerts about a player who has already died
-        Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
+        Player player = GameManager.GetPlayer();
         if (player != null && player.IsDead)
         {
             return;

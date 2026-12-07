@@ -52,9 +52,6 @@ public class DartProjectile : MonoBehaviour
         {
             hasHit = true;
 
-            // Display the enemy that was hit in the Console
-            Debug.Log("Dart hit: " + enemy.gameObject.name);
-
             // Use the existing enemy damage routine
             enemy.TakeDamage(damage);
 

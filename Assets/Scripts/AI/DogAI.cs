@@ -15,7 +15,7 @@ using UnityEngine;
 // the same component guards use. The guard-only options on it (Reaction, Escalate) are ignored.
 [RequireComponent(typeof(EnemyMover))]
 [RequireComponent(typeof(VisionCone))]
-public class DogAI : MonoBehaviour, ISquadMember
+public class DogAI : MonoBehaviour, IEnemyBrain
 {
     public enum State
     {
@@ -129,7 +129,7 @@ public class DogAI : MonoBehaviour, ISquadMember
     {
         biteCooldownTimer -= Time.deltaTime;
 
-        Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
+        Player player = GameManager.GetPlayer();
         DetectPlayer(player);
 
         switch (CurrentState)
@@ -375,7 +375,7 @@ public class DogAI : MonoBehaviour, ISquadMember
     // Called by Enemy when this dog is hit (and survives): go after the player
     public void OnDamaged()
     {
-        Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
+        Player player = GameManager.GetPlayer();
         if (!enabled || player == null || player.IsFrozen)
         {
             return;
