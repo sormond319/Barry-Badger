@@ -10,9 +10,15 @@ public class PotionInventoryUI : MonoBehaviour
     public TMP_Text countText;
 
     public Sprite healthPotionSprite;
-    public int currentCount = 0;
+    public int currentCount = 3;
+    public int startingCount = 3;
 
     public UnityEvent onUsePotion;
+
+    private void Awake()
+    {
+        currentCount = Mathf.Max(0, startingCount);
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -23,6 +29,9 @@ public class PotionInventoryUI : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        //blocks using potion while in start/win/loss screen
+        if (Time.timeScale == 0f) return;
+
         bool pressedOne = false;
 
         if (Keyboard.current != null)
@@ -33,7 +42,7 @@ public class PotionInventoryUI : MonoBehaviour
         {
             pressedOne = Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1);
         }
-         if (pressedOne)
+        if (pressedOne)
         {
             TryUsePotion();
         }
@@ -69,7 +78,7 @@ public class PotionInventoryUI : MonoBehaviour
     [ContextMenu("RefreshUI")]
     public void RefreshUI()
     {
-        if (potionIcon != null) 
+        if (potionIcon != null)
         {
             if (healthPotionSprite != null)
             {
@@ -79,9 +88,9 @@ public class PotionInventoryUI : MonoBehaviour
             potionIcon.enabled = true;
         }
 
-        if (countText != null) 
+        if (countText != null)
         {
-            countText.text = currentCount.ToString();      
+            countText.text = currentCount.ToString();
         }
     }
 

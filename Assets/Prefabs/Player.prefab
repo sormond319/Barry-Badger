@@ -282,7 +282,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1947acf89cc9d574b927035358b93249, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPotions
-  defaultHealAmount: 3
+  defaultHealAmount: 2
 --- !u!114 &-4055060926065550325
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -9,6 +9,10 @@ public class DartGun : MonoBehaviour
     // Projectile prefab
     [SerializeField] private DartProjectile dartPrefab;
 
+    // Ammo settings
+    [SerializeField] private int startingAmmo = 20;
+    [SerializeField] private int maxAmmo = 20;
+
     // Projectile spawn settings
     [SerializeField] private float spawnOffset = 0.6f;
     [SerializeField] private float gunHeight = 0.7f;
@@ -16,16 +20,25 @@ public class DartGun : MonoBehaviour
     // Duration of the aiming animation
     [SerializeField] private float aimDuration = 0.25f;
 
+    private int currentAmmo;
     private float aimTimer = 0f;
 
     // References to existing systems
     private Animator animator;
     private InputSystem_Actions controls;
+    private WeaponAmmoUI ammoUI;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
         controls = new InputSystem_Actions();
+        currentAmmo = Mathf.Max(0, startingAmmo);
+    }
+
+    private void Start()
+    {
+        ammoUI = FindAnyObjectByType<WeaponAmmoUI>(FindObjectsInactive.Include);
+        SyncAmmoUI();
     }
 
     private void OnEnable()
@@ -53,10 +66,15 @@ public class DartGun : MonoBehaviour
         Vector2 direction = GetFacingDirection(movementState);
 
         // Fire when the attack button is pressed
-        if (controls.Player.Attack.WasPressedThisFrame())
+        if (controls.Player.Attack.WasPressedThisFrame() && Time.timeScale > 0f)
         {
-            FireDart(direction);
-            aimTimer = aimDuration;
+            if (currentAmmo > 0)
+            {
+                FireDart(direction);
+                currentAmmo = Mathf.Max(0, currentAmmo - 1);
+                SyncAmmoUI();
+                aimTimer = aimDuration;
+            }
         }
 
         // Only override the animation while aiming
@@ -81,6 +99,14 @@ public class DartGun : MonoBehaviour
 
                 aimTimer = 0f;
             }
+        }
+    }
+
+    private void SyncAmmoUI()
+    {
+        if (ammoUI != null)
+        {
+            ammoUI.SetAmmo(currentAmmo, maxAmmo);
         }
     }
 
