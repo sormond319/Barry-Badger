@@ -160,7 +160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74d89157558f0f34f8426079272f3c03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovementController
-  movementSpeed: 3
+  movementSpeed: 4
 --- !u!61 &6364269849985363247
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -222,6 +222,7 @@ MonoBehaviour:
   hitPoints: 10
   startingHitPoints: 10
   characterCategory: 0
+  deathRotation: 90
 --- !u!61 &2369202684428149765
 BoxCollider2D:
   m_ObjectHideFlags: 0

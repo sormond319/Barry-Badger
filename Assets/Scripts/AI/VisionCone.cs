@@ -26,6 +26,9 @@ public class VisionCone : MonoBehaviour
 
     public Vector2 EyePosition => (Vector2)transform.position + eyeOffset;
 
+    public float Range => range;
+    public float Angle => angle;
+
     private Mesh mesh;
     private Transform coneTransform;
     private Vector3[] vertices;
@@ -97,8 +100,10 @@ public class VisionCone : MonoBehaviour
         }
         meshRenderer.sharedMaterial = coneMaterial;
 
-        // Use the same sorting layer as the enemy's sprite so the cone draws above the floor
-        SpriteRenderer sprite = GetComponent<SpriteRenderer>();
+        // Use the same sorting layer as the enemy's sprite so the cone draws above the floor.
+        // InParent also checks this object first, then its parents: a security camera's cone
+        // lives on a child object (the lens), and the sprite to match is on the camera's root.
+        SpriteRenderer sprite = GetComponentInParent<SpriteRenderer>();
         if (sprite != null)
         {
             meshRenderer.sortingLayerID = sprite.sortingLayerID;
