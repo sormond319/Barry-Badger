@@ -21,7 +21,9 @@ public class Item : ScriptableObject
     public enum ItemType
     {
         COIN,
-        HEALTH
+        HEALTH,
+        AMMO,       // Added at the end: Unity saves enums as numbers, so inserting in the middle would change existing items' types
+        OBJECTIVE   // The WMD: carry it to the extraction zone to win
     }
 
     // Used to identify the item in game logic

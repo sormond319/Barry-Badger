@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56367674ed80320448decb50b1cc8eb5, type: 3}
+  m_Name: WMD
+  m_EditorClassIdentifier: Assembly-CSharp::Item
+  objectName: WMD
+  sprite: {fileID: 575019458036930933, guid: b4a1a4a4c18fe5c429a747e8452f4e9d, type: 3}
+  quantity: 1
+  stackable: 0
+  itemType: 3

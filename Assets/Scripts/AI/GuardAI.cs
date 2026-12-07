@@ -32,16 +32,37 @@ public class GuardAI : MonoBehaviour, ISquadMember
     [SerializeField] private float noticeTime = 0.6f;
     [Tooltip("Seconds the player must stay in view before an investigating guard goes on Alert.")]
     [SerializeField] private float escalateTime = 1.2f;
+    [Tooltip("Seconds the player must stay in view before a guard that lost them during a chase starts chasing again. " +
+             "Much shorter than escalateTime: the guard already knows who it's looking for.")]
+    [SerializeField] private float reacquireTime = 0.15f;
+    [Tooltip("While investigating or on Alert, the guard notices a player this close in ANY direction (walls still block it).")]
+    [SerializeField] private float closeSenseRadius = 1.5f;
+    [Tooltip("Seconds after losing sight during a chase that the guard keeps following the player's real position.")]
+    [SerializeField] private float chaseMemoryTime = 1f;
     [Tooltip("While on Alert, how often (seconds) to update the squad with the player's position.")]
     [SerializeField] private float squadUpdateInterval = 0.5f;
 
     [Header("Alert")]
-    [Tooltip("Guards stop this far from a player they can see (chasing guards will shoot from here, once weapons exist).")]
-    [SerializeField] private float engageDistance = 2.5f;
+    [Tooltip("Preferred distance from the player: investigating guards stop here, shooting guards line up about this far away.")]
+    [SerializeField] private float engageDistance = 3.5f;
+    [Tooltip("Once stopped, the guard only moves again when the player is this much further than engageDistance. Stops stuttering.")]
+    [SerializeField] private float engageBuffer = 1f;
+
+    [Header("Shooting")]
+    [SerializeField] private Bullet bulletPrefab;
+    [SerializeField] private float fireInterval = 0.8f;     // Seconds between shots
+    [SerializeField] private float firstShotDelay = 0.4f;   // Grace period after the guard goes on Alert
+    [SerializeField] private float shootRange = 6f;         // Won't fire at a player further than this
+    [SerializeField] private float minShootDistance = 1.5f; // Closest a guard will try to line up from
+    [Tooltip("How far off the guard's row/column the player can be and still get shot. About half the player's width.")]
+    [SerializeField] private float alignTolerance = 0.35f;
+    [Tooltip("Where bullets appear, relative to the guard's position (the middle of the sprite).")]
+    [SerializeField] private Vector2 muzzleOffset = new Vector2(0f, 0.1f);
+    [SerializeField] private float muzzleForward = 0.5f;    // How far in front of the guard bullets appear
 
     [Header("Investigate")]
     [SerializeField] private float lookAroundTime = 4f;     // Seconds spent looking around at the spot
-    [SerializeField] private float lookAroundAngle = 70f;   // How far left/right it looks (degrees)
+    [SerializeField] private float lookStepTime = 1f;       // Seconds facing each direction while looking around
 
     [Header("Return")]
     [Tooltip("Distance between remembered points on the way out, used to walk back the same way.")]
@@ -51,6 +72,12 @@ public class GuardAI : MonoBehaviour, ISquadMember
     [SerializeField] private Color calmColor = new Color(1f, 1f, 0.4f, 0.25f);
     [SerializeField] private Color investigateColor = new Color(1f, 0.55f, 0f, 0.35f);
     [SerializeField] private Color alertColor = new Color(1f, 0.1f, 0.1f, 0.4f);
+
+    [Header("State icons (child sprites above the guard's head)")]
+    [Tooltip("Shown while investigating. If empty, uses a child object named \"Investigate\".")]
+    [SerializeField] private SpriteRenderer investigateIcon;
+    [Tooltip("Shown while on Alert. If empty, uses a child object named \"Alert\".")]
+    [SerializeField] private SpriteRenderer alertIcon;
 
     [Header("Placement (set by the SpawnPoint)")]
     [SerializeField] private GuardPost post;
@@ -66,9 +93,23 @@ public class GuardAI : MonoBehaviour, ISquadMember
     private float waitTimer;
 
     private bool canSeePlayer;
+    private float timeSinceSeen;
+    private bool holdingPosition;       // Standing at engage distance (see ShouldHoldPosition)
+
+    // The player's position is at their feet; this is the offset to the middle of their body,
+    // which is what the guard aims at.
+    private Vector2 playerAimOffset;
+    private Player cachedPlayer;
+    private float fireTimer;
+    private bool lockedOn;              // In a firing position (see IsInFiringPosition)
     private Vector2 lastKnownPlayerPosition;
     private float suspicion;            // 0..1 "notice meter"
     private float squadUpdateTimer;
+
+    // True while investigating after losing the player in a chase. Such a guard is already on edge,
+    // so it goes back to chasing after only reacquireTime (instead of escalateTime), and does so
+    // even if its post has escalateToAlert turned off.
+    private bool searchingAfterChase;
 
     private Vector2 investigateTarget;
     private bool lookingAround;
@@ -89,6 +130,22 @@ public class GuardAI : MonoBehaviour, ISquadMember
     {
         mover = GetComponent<EnemyMover>();
         vision = GetComponent<VisionCone>();
+
+        // Fallback if the Inspector slots weren't filled: look for the children by name
+        if (investigateIcon == null)
+        {
+            investigateIcon = FindChildSprite("Investigate");
+        }
+        if (alertIcon == null)
+        {
+            alertIcon = FindChildSprite("Alert");
+        }
+    }
+
+    private SpriteRenderer FindChildSprite(string childName)
+    {
+        Transform child = transform.Find(childName);
+        return child != null ? child.GetComponent<SpriteRenderer>() : null;
     }
 
     private void Start()
@@ -140,16 +197,62 @@ public class GuardAI : MonoBehaviour, ISquadMember
 
         vision.Facing = mover.Facing;
         vision.ConeColor = GetConeColor();
+        UpdateStateIcons();
     }
 
     private void LookForPlayer()
     {
         Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
-        canSeePlayer = player != null && vision.CanSee(player.transform.position);
+        if (player == null)
+        {
+            canSeePlayer = false;
+            return;
+        }
+
+        // A dead player is no longer a threat: guards stop "seeing" them, and a chasing guard
+        // goes to check the body (Investigate), looks around, then walks back to its post
+        if (player.IsDead)
+        {
+            canSeePlayer = false;
+            if (CurrentState == State.Alert)
+            {
+                EnterInvestigate(lastKnownPlayerPosition);
+            }
+            return;
+        }
+
+        Vector2 playerPosition = player.transform.position;
+        canSeePlayer = vision.CanSee(playerPosition);
+
+        if (player != cachedPlayer)
+        {
+            cachedPlayer = player;
+            playerAimOffset = GetBodyCenter(player) - playerPosition;
+        }
+
+        // A suspicious guard also notices a player right next to it, whichever way it faces.
+        // Calm guards don't, so sneaking up behind a patrolling guard still works.
+        if (!canSeePlayer && CurrentState != State.Patrol && CurrentState != State.Return)
+        {
+            canSeePlayer = vision.CanSeeNearby(playerPosition, closeSenseRadius);
+        }
 
         if (canSeePlayer)
         {
-            lastKnownPlayerPosition = player.transform.position;
+            lastKnownPlayerPosition = playerPosition;
+            timeSinceSeen = 0f;
+            return;
+        }
+
+        timeSinceSeen += Time.deltaTime;
+        holdingPosition = false;
+
+        // Chase memory: for a moment after losing sight, a chasing guard still "knows" where the
+        // player went (like hearing their footsteps), so a quick sidestep or corner doesn't
+        // shake it off. After chaseMemoryTime it only has the last spot it actually saw.
+        if (CurrentState == State.Alert && timeSinceSeen <= chaseMemoryTime)
+        {
+            lastKnownPlayerPosition = playerPosition;
         }
     }
 
@@ -258,6 +361,8 @@ public class GuardAI : MonoBehaviour, ISquadMember
     private void EnterInvestigate(Vector2 position)
     {
         StartTrailIfLeavingPatrol();
+        // Must be checked before CurrentState is changed below
+        searchingAfterChase = CurrentState == State.Alert;
         CurrentState = State.Investigate;
         investigateTarget = position;
         lookingAround = false;
@@ -275,8 +380,9 @@ public class GuardAI : MonoBehaviour, ISquadMember
                 return;
             }
 
-            suspicion += Time.deltaTime / Mathf.Max(escalateTime, 0.01f);
-            if (post.EscalateToAlert && suspicion >= 1f)
+            float timeToAlert = searchingAfterChase ? reacquireTime : escalateTime;
+            suspicion += Time.deltaTime / Mathf.Max(timeToAlert, 0.01f);
+            if ((post.EscalateToAlert || searchingAfterChase) && suspicion >= 1f)
             {
                 EnterAlert(true);
                 return;
@@ -296,7 +402,7 @@ public class GuardAI : MonoBehaviour, ISquadMember
             // Player in view and close: stand and stare instead of walking into them
             // (the guard is very heavy, so it would shove the player)
             Vector2 toPlayer = lastKnownPlayerPosition - mover.Position;
-            if (canSeePlayer && toPlayer.magnitude <= engageDistance)
+            if (canSeePlayer && ShouldHoldPosition(toPlayer.magnitude))
             {
                 mover.Stop();
                 mover.TurnTowards(toPlayer);
@@ -314,11 +420,13 @@ public class GuardAI : MonoBehaviour, ISquadMember
             return;
         }
 
-        // Look left and right around the direction we arrived in. Sin goes -1..1 smoothly,
-        // so the facing swings back and forth by lookAroundAngle; one full swing every 2 seconds.
+        // Look around in the 4 sprite directions: ahead, left, ahead, right, ahead...
+        // Each step lasts lookStepTime. Dividing the timer by the step time and taking the
+        // remainder (% 4) gives which of the 4 steps we're on.
         lookTimer += Time.deltaTime;
-        float swing = Mathf.Sin(lookTimer * Mathf.PI) * lookAroundAngle;
-        mover.TurnTowards(Quaternion.Euler(0f, 0f, swing) * lookCenter);
+        int step = (int)(lookTimer / Mathf.Max(lookStepTime, 0.01f)) % 4;
+        float turn = step == 1 ? 90f : step == 3 ? -90f : 0f;
+        mover.TurnTowards(Quaternion.Euler(0f, 0f, turn) * lookCenter);
 
         if (lookTimer >= lookAroundTime)
         {
@@ -337,6 +445,12 @@ public class GuardAI : MonoBehaviour, ISquadMember
         CurrentState = State.Alert;
         suspicion = 1f;
 
+        if (!wasAlert)
+        {
+            fireTimer = firstShotDelay;
+            lockedOn = false;
+        }
+
         if (notifySquad && !wasAlert)
         {
             TellSquad();
@@ -345,34 +459,163 @@ public class GuardAI : MonoBehaviour, ISquadMember
 
     private void UpdateAlert()
     {
-        if (canSeePlayer)
+        fireTimer -= Time.deltaTime;
+
+        // Also keep repositioning during the chase-memory moment after losing sight: walking
+        // sideways to line up a shot turns the cone away from the player, and that shouldn't
+        // make the guard forget them. It only fires while it can actually see them, though.
+        if (canSeePlayer || timeSinceSeen <= chaseMemoryTime)
         {
-            // Keep the rest of the squad updated on where the player is
-            squadUpdateTimer -= Time.deltaTime;
-            if (squadUpdateTimer <= 0f)
+            if (canSeePlayer)
             {
-                TellSquad();
+                // Keep the rest of the squad updated on where the player is
+                squadUpdateTimer -= Time.deltaTime;
+                if (squadUpdateTimer <= 0f)
+                {
+                    TellSquad();
+                }
             }
 
-            Vector2 toPlayer = lastKnownPlayerPosition - mover.Position;
-            if (toPlayer.magnitude > engageDistance)
+            // Guards can only shoot straight up/down/left/right (the 4 sprite directions), so they
+            // need to be in the same row or column as the player with nothing in between.
+            // In position: stand still and fire. Otherwise: walk to the best spot to shoot from.
+            Vector2 toTarget = PlayerAimPoint - MuzzleBase;
+            if (IsInFiringPosition(toTarget))
             {
-                mover.MoveTowards(lastKnownPlayerPosition, chaseSpeed);
+                mover.Stop();
+                mover.SetFacing(toTarget);
+                if (canSeePlayer)
+                {
+                    TryShoot();
+                }
             }
             else
             {
-                mover.Stop();
-                mover.TurnTowards(toPlayer);
-                // TODO: shoot at the player here once the weapon system is ready
+                mover.MoveTowards(FindFiringSpot(), chaseSpeed);
             }
             return;
         }
+
+        lockedOn = false;
 
         // Lost sight: run to where the player was last seen, then search there
         if (mover.MoveTowards(lastKnownPlayerPosition, chaseSpeed) || mover.IsStuck)
         {
             EnterInvestigate(lastKnownPlayerPosition);
         }
+    }
+
+    // ---------- Shooting ----------
+
+    // Where the guard aims: the middle of the player's body at their last known position
+    private Vector2 PlayerAimPoint => lastKnownPlayerPosition + playerAimOffset;
+
+    // The muzzle position before it's pushed forward in the facing direction
+    private Vector2 MuzzleBase => mover.Position + muzzleOffset;
+
+    // Can the guard hit the player by shooting straight along one of the 4 directions right now?
+    private bool IsInFiringPosition(Vector2 toTarget)
+    {
+        Vector2 axis = EnemyMover.ToCardinal(toTarget);
+        // 'along' = distance in the shooting direction; 'across' = how far the player is off that line.
+        // (Dot product projects onto the axis; for a 4-way axis, 'across' is just the other coordinate.)
+        float along = Vector2.Dot(toTarget, axis);
+        float across = Mathf.Abs(axis.x != 0f ? toTarget.y : toTarget.x);
+
+        // Once lined up, allow a bit more drift before giving up the position, so a player
+        // wiggling on the edge doesn't make the guard stop-start (same idea as engageBuffer)
+        float tolerance = lockedOn ? alignTolerance * 1.75f : alignTolerance;
+
+        lockedOn = along <= shootRange && across <= tolerance &&
+                   Obstacles.HasLineOfSight(MuzzleBase, MuzzleBase + axis * along, ~0, transform);
+        return lockedOn;
+    }
+
+    // Picks a spot in the player's row or column, with a clear line to them, that's quickest to reach.
+    // Candidates: stay on our side of the player at our current distance (clamped to a sensible
+    // range), or line up at engageDistance on any of the 4 sides.
+    private Vector2 FindFiringSpot()
+    {
+        Vector2 target = PlayerAimPoint;
+        Vector2 offsetFromTarget = MuzzleBase - target;
+
+        float dx = Mathf.Abs(offsetFromTarget.x);
+        float dy = Mathf.Abs(offsetFromTarget.y);
+        float sideX = offsetFromTarget.x >= 0f ? 1f : -1f;
+        float sideY = offsetFromTarget.y >= 0f ? 1f : -1f;
+
+        firingCandidates[0] = target + new Vector2(sideX * Mathf.Clamp(dx, minShootDistance, engageDistance), 0f);
+        firingCandidates[1] = target + new Vector2(0f, sideY * Mathf.Clamp(dy, minShootDistance, engageDistance));
+        firingCandidates[2] = target + Vector2.right * engageDistance;
+        firingCandidates[3] = target + Vector2.left * engageDistance;
+        firingCandidates[4] = target + Vector2.up * engageDistance;
+        firingCandidates[5] = target + Vector2.down * engageDistance;
+
+        Vector2 best = lastKnownPlayerPosition;     // Nothing works: just close in on the player
+        float bestDistance = float.MaxValue;
+
+        for (int i = 0; i < firingCandidates.Length; i++)
+        {
+            Vector2 muzzle = firingCandidates[i];
+            float distance = (muzzle - MuzzleBase).sqrMagnitude;
+            if (distance < bestDistance && Obstacles.HasLineOfSight(muzzle, target, ~0, transform))
+            {
+                bestDistance = distance;
+                best = muzzle - muzzleOffset;   // Convert from muzzle position back to guard position
+            }
+        }
+        return best;
+    }
+
+    private readonly Vector2[] firingCandidates = new Vector2[6];
+
+    private void TryShoot()
+    {
+        if (fireTimer > 0f || bulletPrefab == null)
+        {
+            return;
+        }
+        fireTimer = fireInterval;
+
+        Vector2 direction = mover.Facing;
+        Vector2 spawn = MuzzleBase + direction * muzzleForward;
+        Bullet bullet = Instantiate(bulletPrefab, spawn, Quaternion.identity);
+        bullet.Launch(direction, transform);
+    }
+
+    // Middle of everything the player is made of (feet collider + body hitbox)
+    private static Vector2 GetBodyCenter(Player player)
+    {
+        Collider2D[] colliders = player.GetComponentsInChildren<Collider2D>();
+        if (colliders.Length == 0)
+        {
+            return player.transform.position;
+        }
+
+        Bounds bounds = colliders[0].bounds;
+        for (int i = 1; i < colliders.Length; i++)
+        {
+            bounds.Encapsulate(colliders[i].bounds);
+        }
+        return bounds.center;
+    }
+
+    // Should the guard stand still (true) or keep closing in (false)?
+    // Uses two distances instead of one to stop stuttering: with a single cut-off, a guard right
+    // at the line would stop, the player would drift a hair further, the guard would step, stop,
+    // step... every frame. Now it stops at engageDistance but only starts moving again once the
+    // player is engageBuffer further away, so tiny movements don't flip it back and forth.
+    private bool ShouldHoldPosition(float distanceToPlayer)
+    {
+        if (holdingPosition)
+        {
+            holdingPosition = distanceToPlayer <= engageDistance + engageBuffer;
+        }
+        else
+        {
+            holdingPosition = distanceToPlayer <= engageDistance;
+        }
+        return holdingPosition;
     }
 
     private void TellSquad()
@@ -387,6 +630,13 @@ public class GuardAI : MonoBehaviour, ISquadMember
     // ISquadMember: another member of our squad saw the player
     public void OnSquadAlert(Vector2 playerPosition)
     {
+        // Ignore late alerts about a player who has already died
+        Player player = GameManager.sharedInstance != null ? GameManager.sharedInstance.CurrentPlayer : null;
+        if (player != null && player.IsDead)
+        {
+            return;
+        }
+
         // If we can see the player ourselves, our own information is better
         if (!canSeePlayer)
         {
@@ -476,8 +726,26 @@ public class GuardAI : MonoBehaviour, ISquadMember
         }
     }
 
+    // Only the renderer is switched, not the GameObject, so the icons stay in place in the
+    // hierarchy. Both start disabled on the prefab.
+    private void UpdateStateIcons()
+    {
+        if (investigateIcon != null)
+        {
+            investigateIcon.enabled = CurrentState == State.Investigate;
+        }
+        if (alertIcon != null)
+        {
+            alertIcon.enabled = CurrentState == State.Alert;
+        }
+    }
+
     private void OnDrawGizmosSelected()
     {
+        // Close-sense radius (only active while investigating / on Alert)
+        Gizmos.color = new Color(1f, 0.55f, 0f);
+        Gizmos.DrawWireSphere(transform.position, closeSenseRadius);
+
         if (!Application.isPlaying)
         {
             return;

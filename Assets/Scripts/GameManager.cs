@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.InputSystem;
 using Unity.Cinemachine;
 
 // Runs before other scripts so the player exists by the time enemies look for it in their Start()
@@ -50,6 +51,101 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         SetupScene();
+    }
+
+    private void Update()
+    {
+        // ESC quits at any time. Reading the keyboard directly (like the HUD's potion key does)
+        // instead of adding an action to InputSystem_Actions, whose C# file is generated.
+        // Note: Update still runs while the fail screen has paused the game (Time.timeScale = 0);
+        // timeScale only slows down time-based things like physics and Time.deltaTime.
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            QuitGame();
+        }
+    }
+
+    [Header("Win")]
+    [SerializeField] private float fadeOutTime = 1.5f;     // Seconds to fade to black
+    [SerializeField] private float blackHoldTime = 0.5f;   // Seconds to stay black before the win screen
+    [SerializeField] private float fadeInTime = 0.75f;     // Seconds to fade from black to the win screen
+
+    // Set once the level is won or lost, so the other ending can't also happen
+    private bool levelOver;
+
+    // Called by the ExtractionZone when the player arrives carrying the WMD
+    public void WinLevel()
+    {
+        if (levelOver)
+        {
+            return;
+        }
+        levelOver = true;
+
+        if (CurrentPlayer != null)
+        {
+            CurrentPlayer.DisableControl();
+        }
+
+        // A coroutine is a method that can pause ("yield") and continue on a later frame,
+        // which makes a timed sequence like fade -> wait -> show screen easy to write
+        StartCoroutine(WinSequence());
+    }
+
+    private System.Collections.IEnumerator WinSequence()
+    {
+        ScreenFader fader = ScreenFader.Create();
+
+        // "yield return" on another coroutine waits until it has finished
+        yield return fader.FadeTo(1f, fadeOutTime);
+        yield return new WaitForSecondsRealtime(blackHoldTime);
+
+        EndGameScreensUI endScreens = FindAnyObjectByType<EndGameScreensUI>(FindObjectsInactive.Include);
+        if (endScreens != null)
+        {
+            endScreens.ShowWinScreen();     // Note: this pauses the game (Time.timeScale = 0)
+        }
+        else
+        {
+            Debug.LogWarning("GameManager: no EndGameScreensUI in the scene, can't show the win screen.");
+        }
+
+        // The fader uses unscaled time, so it still fades in while the game is paused
+        yield return fader.FadeTo(0f, fadeInTime);
+        Destroy(fader.gameObject);
+    }
+
+    // Called by Player when its hit points reach 0: show the HUD's fail screen
+    // (Retry / Exit buttons; it also pauses the game)
+    public void OnPlayerDied()
+    {
+        if (levelOver)
+        {
+            return;
+        }
+        levelOver = true;
+
+        // FindAnyObjectByType searches the scene, so no Inspector wiring is needed
+        EndGameScreensUI endScreens = FindAnyObjectByType<EndGameScreensUI>(FindObjectsInactive.Include);
+        if (endScreens != null)
+        {
+            endScreens.ShowFailScreen();
+        }
+        else
+        {
+            Debug.LogWarning("GameManager: no EndGameScreensUI in the scene, can't show the fail screen.");
+        }
+    }
+
+    public void QuitGame()
+    {
+#if UNITY_EDITOR
+        // Application.Quit does nothing inside the Editor, so stop Play mode instead.
+        // #if UNITY_EDITOR means this line only exists in the Editor, not in a built game.
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public void SetupScene()

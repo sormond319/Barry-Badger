@@ -8,7 +8,7 @@ using UnityEngine;
 public class VisionCone : MonoBehaviour
 {
     [SerializeField] private float range = 6f;                      // How far the enemy can see
-    [SerializeField, Range(1f, 360f)] private float angle = 70f;     // Full width of the cone in degrees
+    [SerializeField, Range(1f, 360f)] private float angle = 90f;     // Full width of the cone in degrees
     [SerializeField] private Vector2 eyeOffset = Vector2.zero;       // Where the eyes are, relative to the pivot
     [SerializeField] private LayerMask obstacleMask = ~0;            // Layers that can block sight (~0 = all)
 
@@ -57,6 +57,18 @@ public class VisionCone : MonoBehaviour
             return false;
         }
 
+        return Obstacles.HasLineOfSight(eye, point, obstacleMask, transform);
+    }
+
+    // True if 'point' is within 'radius' in any direction (ignores the cone's angle) and not
+    // behind a wall. Used for "the guard notices you standing right next to it".
+    public bool CanSeeNearby(Vector2 point, float radius)
+    {
+        Vector2 eye = EyePosition;
+        if ((point - eye).sqrMagnitude > radius * radius)   // Squared to skip a square root
+        {
+            return false;
+        }
         return Obstacles.HasLineOfSight(eye, point, obstacleMask, transform);
     }
 
