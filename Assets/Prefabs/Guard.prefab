@@ -305,6 +305,8 @@ MonoBehaviour:
   hitPoints: 3
   startingHitPoints: 3
   characterCategory: 1
+  deadSprite: {fileID: 6261345533567591033, guid: 29d1ee5dd39693643856fbcadaf2b9d7, type: 3}
+  bodySortingOffset: -1
 --- !u!61 &2413405260272257039
 BoxCollider2D:
   m_ObjectHideFlags: 0

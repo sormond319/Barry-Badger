@@ -12,6 +12,7 @@ public class VisionCone : MonoBehaviour
     [SerializeField] private Vector2 eyeOffset = Vector2.zero;       // Where the eyes are, relative to the pivot
     [SerializeField] private LayerMask obstacleMask = ~0;            // Layers that can block sight (~0 = all)
 
+
     [Header("Visible cone")]
     [SerializeField] private bool showCone = true;
     [SerializeField] private int rayCount = 30;                      // More rays = smoother edge against walls
@@ -39,6 +40,24 @@ public class VisionCone : MonoBehaviour
         if (showCone)
         {
             CreateConeObject();
+        }
+    }
+
+    // The cone mesh is on its own child object, so disabling this component wouldn't hide it.
+    // Show/hide the child along with the component (e.g. a guard's cone vanishes when it dies).
+    private void OnEnable()
+    {
+        if (coneTransform != null)
+        {
+            coneTransform.gameObject.SetActive(true);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (coneTransform != null)
+        {
+            coneTransform.gameObject.SetActive(false);
         }
     }
 

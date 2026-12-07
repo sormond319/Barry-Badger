@@ -33,9 +33,17 @@ public class SpawnPoint : MonoBehaviour
             // If this spawn point has guard settings (patrol route, squad...), hand them to the
             // new guard. Instantiate runs the guard's Awake but not its Start yet, so the guard
             // has its settings before its first Start/Update.
-            if (TryGetComponent(out GuardPost post) && spawned.TryGetComponent(out GuardAI guard))
+            if (TryGetComponent(out GuardPost post))
             {
-                guard.SetPost(post);
+                if (spawned.TryGetComponent(out GuardAI guard))
+                {
+                    guard.SetPost(post);
+                }
+                // Dogs use the same GuardPost for their route, facing and squad
+                if (spawned.TryGetComponent(out DogAI dog))
+                {
+                    dog.SetPost(post);
+                }
             }
 
             return spawned;

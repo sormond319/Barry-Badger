@@ -136,6 +136,13 @@ public class Player : Character
             movement.enabled = false;
         }
 
+        // No shooting either. DartGun's OnDisable switches off its attack input.
+        DartGun dartGun = GetComponent<DartGun>();
+        if (dartGun != null)
+        {
+            dartGun.enabled = false;
+        }
+
         // A disabled Animator stops changing the sprite, freezing whatever frame was showing
         Animator animator = GetComponent<Animator>();
         if (animator != null)

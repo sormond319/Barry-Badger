@@ -9,10 +9,6 @@ public class DartGun : MonoBehaviour
     // Projectile prefab
     [SerializeField] private DartProjectile dartPrefab;
 
-    // Ammo settings
-    [SerializeField] private int startingAmmo = 20;
-    [SerializeField] private int maxAmmo = 20;
-
     // Projectile spawn settings
     [SerializeField] private float spawnOffset = 0.6f;
     [SerializeField] private float gunHeight = 0.7f;
@@ -20,25 +16,40 @@ public class DartGun : MonoBehaviour
     // Duration of the aiming animation
     [SerializeField] private float aimDuration = 0.25f;
 
-    private int currentAmmo;
     private float aimTimer = 0f;
 
     // References to existing systems
     private Animator animator;
     private InputSystem_Actions controls;
+
+    // The HUD's ammo counter doubles as the dart count (dart pickups add to it in Player)
     private WeaponAmmoUI ammoUI;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
         controls = new InputSystem_Actions();
-        currentAmmo = Mathf.Max(0, startingAmmo);
     }
 
     private void Start()
     {
         ammoUI = FindAnyObjectByType<WeaponAmmoUI>(FindObjectsInactive.Include);
-        SyncAmmoUI();
+    }
+
+    // Uses up one dart. Returns false (can't fire) when out of ammo.
+    // With no ammo counter in the scene, firing is unlimited so the gun still works for testing.
+    private bool TryUseAmmo()
+    {
+        if (ammoUI == null)
+        {
+            return true;
+        }
+        if (ammoUI.currentAmmo <= 0)
+        {
+            return false;
+        }
+        ammoUI.AddAmmo(-1);
+        return true;
     }
 
     private void OnEnable()
@@ -66,15 +77,10 @@ public class DartGun : MonoBehaviour
         Vector2 direction = GetFacingDirection(movementState);
 
         // Fire when the attack button is pressed
-        if (controls.Player.Attack.WasPressedThisFrame() && Time.timeScale > 0f)
+        if (Time.timeScale > 0f && controls.Player.Attack.WasPressedThisFrame() && TryUseAmmo())
         {
-            if (currentAmmo > 0)
-            {
-                FireDart(direction);
-                currentAmmo = Mathf.Max(0, currentAmmo - 1);
-                SyncAmmoUI();
-                aimTimer = aimDuration;
-            }
+            FireDart(direction);
+            aimTimer = aimDuration;
         }
 
         // Only override the animation while aiming
@@ -101,15 +107,7 @@ public class DartGun : MonoBehaviour
             }
         }
     }
-
-    private void SyncAmmoUI()
-    {
-        if (ammoUI != null)
-        {
-            ammoUI.SetAmmo(currentAmmo, maxAmmo);
-        }
-    }
-
+    
     // Determine the player's facing direction
     private Vector2 GetFacingDirection(int state)
     {
